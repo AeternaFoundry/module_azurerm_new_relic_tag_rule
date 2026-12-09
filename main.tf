@@ -24,5 +24,15 @@ resource "azurerm_new_relic_tag_rule" "new_relic_tag_rules" {
       value  = metric_tag_filter.value.value
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

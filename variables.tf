@@ -16,6 +16,11 @@ Optional:
         - action (required)
         - name (required)
         - value (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -34,6 +39,45 @@ EOT
       name   = string
       value  = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.new_relic_tag_rules : (
+        v.log_tag_filter == null || alltrue([for item in v.log_tag_filter : (length(item.name) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.new_relic_tag_rules : (
+        v.log_tag_filter == null || alltrue([for item in v.log_tag_filter : (contains(["Exclude", "Include"], item.action))])
+      )
+    ])
+    error_message = "must be one of: Exclude, Include"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.new_relic_tag_rules : (
+        v.metric_tag_filter == null || alltrue([for item in v.metric_tag_filter : (length(item.name) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.new_relic_tag_rules : (
+        v.metric_tag_filter == null || alltrue([for item in v.metric_tag_filter : (contains(["Exclude", "Include"], item.action))])
+      )
+    ])
+    error_message = "must be one of: Exclude, Include"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

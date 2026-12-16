@@ -49,6 +49,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.new_relic_tag_rules : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.monitor_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.new_relic_tag_rules : (
         v.log_tag_filter == null || alltrue([for item in v.log_tag_filter : (length(item.name) > 0)])
       )
     ])
@@ -60,7 +68,7 @@ EOT
         v.log_tag_filter == null || alltrue([for item in v.log_tag_filter : (contains(["Exclude", "Include"], item.action))])
       )
     ])
-    error_message = "must be one of: Exclude, Include"
+    error_message = "must be one of: \"Exclude\", \"Include\""
   }
   validation {
     condition = alltrue([
@@ -76,8 +84,7 @@ EOT
         v.metric_tag_filter == null || alltrue([for item in v.metric_tag_filter : (contains(["Exclude", "Include"], item.action))])
       )
     ])
-    error_message = "must be one of: Exclude, Include"
+    error_message = "must be one of: \"Exclude\", \"Include\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
